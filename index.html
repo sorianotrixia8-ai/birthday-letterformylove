@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Letter for You</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #513b30;
+      --rose: #874847;
+      --paper: #f3e6c9;
+      --gold: #b18a57;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      background: #49352e;
+      color: var(--ink);
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+
+    .screen {
+      width: min(100%, 460px);
+      padding: 36px 26px;
+      text-align: center;
+      background: var(--paper);
+      border: 1px solid var(--gold);
+      box-shadow: 0 18px 55px #1e141177;
+      animation: fadeIn .8s ease both;
+    }
+
+    .hidden { display: none !important; }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      font-size: 13px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      color: var(--rose);
+      font: 400 clamp(42px, 10vw, 58px) "Great Vibes", cursive;
+    }
+
+    .hint { margin: 0 0 20px; font-size: 18px; }
+
+    .pin-display {
+      min-height: 38px;
+      margin: 10px 0 18px;
+      color: var(--rose);
+      font-size: 25px;
+      letter-spacing: .45em;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 290px;
+      margin: auto;
+    }
+
+    button {
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .key {
+      min-height: 52px;
+      border: 1px solid #b99a70;
+      background: #f3e5ca;
+      font-size: 21px;
+    }
+
+    .key:hover { background: #ead5b1; }
+
+    .message {
+      min-height: 24px;
+      margin: 14px 0 0;
+      color: var(--rose);
+      font-style: italic;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(100%, 330px);
+      height: 215px;
+      margin: 30px auto 20px;
+      background: #d8bd91;
+      box-shadow: 0 12px 28px #2b1d1d55;
+    }
+
+    .envelope::before {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      content: "";
+      background: #c9a978;
+      clip-path: polygon(0 0, 50% 57%, 100% 0);
+      transform-origin: top;
+      transition: transform .9s ease;
+    }
+
+    .envelope.open::before {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    .envelope::after {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      content: "";
+      background: #dec79f;
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+    }
+
+    .envelope-label {
+      position: absolute;
+      top: 20px;
+      left: 0;
+      width: 100%;
+      color: var(--rose);
+      font: 28px "Great Vibes", cursive;
+    }
+
+    .heart-button {
+      position: absolute;
+      z-index: 4;
+      top: 50%;
+      left: 50%;
+      padding: 8px 14px;
+      transform: translate(-50%, -35%);
+      border: 0;
+      background: transparent;
+      color: #a75150;
+      font-size: 48px;
+      transition: transform .3s;
+    }
+
+    .heart-button:hover {
+      transform: translate(-50%, -35%) scale(1.18);
+    }
+
+    /* Full-screen vintage letter transition */
+    .letter-scene {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow: hidden;
+      background: #281c18;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+
+    .letter-scene.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .vintage-paper {
+      position: relative;
+      width: min(100%, 850px);
+      height: min(92vh, 1000px);
+      overflow-y: auto;
+      padding: clamp(32px, 7vw, 76px);
+      border: 1px solid #b99a70;
+      color: #48352b;
+      background:
+        radial-gradient(ellipse at 12% 15%, #fff8df88, transparent 42%),
+        radial-gradient(ellipse at 85% 80%, #c7a66c33, transparent 43%),
+        repeating-linear-gradient(0deg, #00000005 0 1px, transparent 1px 4px),
+        #f1e3c4;
+      box-shadow: 0 20px 80px #0009, inset 0 0 55px #8f684124;
+      transform: scale(.35);
+      opacity: 0;
+      transition: transform 1.8s cubic-bezier(.2,.75,.2,1), opacity 1.2s ease;
+    }
+
+    .letter-scene.visible .vintage-paper {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .vintage-paper::before {
+      position: absolute;
+      inset: 12px;
+      border: 1px solid #a9865c66;
+      content: "";
+      pointer-events: none;
+    }
+
+    .letter-title {
+      position: relative;
+      margin: 0 0 26px;
+      text-align: center;
+      color: var(--rose);
+      font: clamp(40px, 9vw, 58px) "Great Vibes", cursive;
+    }
+
+    .letter-body {
+      position: relative;
+      min-height: 180px;
+      white-space: pre-wrap;
+      font-size: clamp(19px, 3.5vw, 23px);
+      line-height: 1.8;
+    }
+
+    .letter-signature {
+      position: relative;
+      margin-top: 28px;
+      text-align: right;
+      white-space: pre-wrap;
+      color: var(--rose);
+      font: clamp(27px, 6vw, 36px) "Great Vibes", cursive;
+    }
+
+    .typing-cursor::after {
+      content: "▍";
+      margin-left: 2px;
+      animation: blink .8s steps(2, start) infinite;
+    }
+
+    @keyframes blink { to { visibility: hidden; } }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Use a legally obtained MP3 file. For a local file, put palagi.mp3
+       in the same folder as this HTML file and keep the src as shown. -->
+  <audio id="birthdayMusic" src="palagi.mp3" loop preload="auto"></audio>
+
+  <main>
+    <section class="screen" id="pinScreen">
+      <p class="eyebrow">A little something, just for you</p>
+      <h1>Before you open…</h1>
+      <p class="hint">Enter your special date to unlock your Gift.</p>
+
+      <div class="pin-display" id="pinDisplay">○ ○ ○ ○ ○ ○</div>
+
+      <div class="keypad">
+        <button class="key" data-number="1">1</button>
+        <button class="key" data-number="2">2</button>
+        <button class="key" data-number="3">3</button>
+        <button class="key" data-number="4">4</button>
+        <button class="key" data-number="5">5</button>
+        <button class="key" data-number="6">6</button>
+        <button class="key" data-number="7">7</button>
+        <button class="key" data-number="8">8</button>
+        <button class="key" data-number="9">9</button>
+        <button class="key" data-action="clear">Clear</button>
+        <button class="key" data-number="0">0</button>
+        <button class="key" data-action="backspace">⌫</button>
+      </div>
+
+      <p class="message" id="pinMessage" aria-live="polite"></p>
+    </section>
+
+    <section class="screen hidden" id="envelopeScreen">
+      <p class="eyebrow">You found your surprise</p>
+      <h1>A Letter for you</h1>
+      <p class="hint">Tap the heart to open it.</p>
+
+      <div class="envelope" id="envelope">
+        <div class="envelope-label">To my favorite person</div>
+        <button class="heart-button" id="heartButton" aria-label="Open the letter">♥</button>
+      </div>
+
+      <p class="message">Yyyeeeeeeiiii!!!.</p>
+    </section>
+  </main>
+
+  <section class="letter-scene" id="letterScene" aria-label="Birthday love letter">
+    <article class="vintage-paper">
+      <h2 class="letter-title">Happy Birthday, Love</h2>
+      <div class="letter-body" id="letterBody"></div>
+      <div class="letter-signature" id="letterSignature"></div>
+    </article>
+  </section>
+
+  <script>
+    // Customize these details:
+    const CORRECT_PIN = "010524";
+
+    const letterText = `Dear love,
+
+To the one I love, to someone who makes me feel special, to someone I want to spend my life with,
+
+Im so happy and  grateful  that you reach this another year of your life. Happy birthday love! to the man who carries weight most of the people never understand. I see the night you overthink and dought about yourself. I pray God gives you peace in your mind and confidence in your steps. This are the only thing I can do right now, to be your number one supporter. I love you. 
+
+love, im sorry dahil ito lang ang nakayaanan kong birthday gift mo, that this message is all I can offerr right now. but I put my best to make this beacuse you deserve it. Sorry love sa mga times na bigla na lang nagiiba yung mood or minsan I easly get mad. but don't forget that I truly love you. 
+
+Always be careful, and don't neglect yourself. Happy birthday again! stay strong, beacause I will be right here waiting for the day that we will be succeful in life, live the life we always wanted. 
+
+I love you more than words can explain. and if there are day when My action don't perfectly show it, I hope this letter reminds you that my heart has never stop loving you.`;
+
+    const signatureText = "Forever yours, Shang ♡";
+
+    const pinScreen = document.getElementById("pinScreen");
+    const envelopeScreen = document.getElementById("envelopeScreen");
+    const pinDisplay = document.getElementById("pinDisplay");
+    const pinMessage = document.getElementById("pinMessage");
+    const envelope = document.getElementById("envelope");
+    const heartButton = document.getElementById("heartButton");
+    const letterScene = document.getElementById("letterScene");
+    const letterBody = document.getElementById("letterBody");
+    const letterSignature = document.getElementById("letterSignature");
+    const music = document.getElementById("birthdayMusic");
+
+    let enteredPin = "";
+    let opened = false;
+
+    function updatePinDisplay() {
+      pinDisplay.textContent = Array.from({ length: 6 }, (_, i) =>
+        i < enteredPin.length ? "●" : "○"
+      ).join(" ");
+    }
+
+    function checkPin() {
+      if (enteredPin.length !== 6) return;
+
+      if (enteredPin === CORRECT_PIN) {
+        pinScreen.classList.add("hidden");
+        envelopeScreen.classList.remove("hidden");
+      } else {
+        pinMessage.textContent = "Try our special date again, love.";
+        enteredPin = "";
+        updatePinDisplay();
+      }
+    }
+
+    document.querySelectorAll("[data-number]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (enteredPin.length < 6) {
+          enteredPin += button.dataset.number;
+          updatePinDisplay();
+          checkPin();
+        }
+      });
+    });
+
+    document.querySelector('[data-action="clear"]').addEventListener("click", () => {
+      enteredPin = "";
+      pinMessage.textContent = "";
+      updatePinDisplay();
+    });
+
+    document.querySelector('[data-action="backspace"]').addEventListener("click", () => {
+      enteredPin = enteredPin.slice(0, -1);
+      pinMessage.textContent = "";
+      updatePinDisplay();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (pinScreen.classList.contains("hidden")) return;
+
+      if (/^[0-9]$/.test(event.key) && enteredPin.length < 6) {
+        enteredPin += event.key;
+        updatePinDisplay();
+        checkPin();
+      } else if (event.key === "Backspace") {
+        enteredPin = enteredPin.slice(0, -1);
+        updatePinDisplay();
+      }
+    });
+
+    function typeText(element, text, speed, onDone) {
+      let index = 0;
+      element.classList.add("typing-cursor");
+
+      function typeNext() {
+        if (index < text.length) {
+          element.textContent += text.charAt(index);
+          index++;
+          element.parentElement.scrollTop = element.parentElement.scrollHeight;
+          setTimeout(typeNext, speed);
+        } else {
+          element.classList.remove("typing-cursor");
+          if (onDone) onDone();
+        }
+      }
+
+      typeNext();
+    }
+
+    heartButton.addEventListener("click", async () => {
+      if (opened) return;
+      opened = true;
+      heartButton.disabled = true;
+
+      // Start the song from the heart click; the browser may require a hosted MP3.
+      music.volume = 0.35;
+      music.play().catch(() => {
+        console.warn("Music did not play. Check that palagi.mp3 is in the correct folder.");
+      });
+
+      envelope.classList.add("open");
+
+      // Zoom into the opened envelope, then reveal the full vintage paper.
+      setTimeout(() => {
+        letterScene.classList.add("visible");
+
+        // Begin the slow typewriter effect after the paper transition.
+        setTimeout(() => {
+          typeText(letterBody, letterText, 48, () => {
+            typeText(letterSignature, signatureText, 75);
+          });
+        }, 1600);
+      }, 650);
+    });
+  </script>
+</body>
+</html>
